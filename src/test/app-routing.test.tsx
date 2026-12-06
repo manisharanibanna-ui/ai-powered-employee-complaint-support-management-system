@@ -14,4 +14,14 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("matches routes for complaints list, complaint details, and submit form", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    expect(router.matchRoutes("/complaints").at(-1)?.routeId).toBe("/complaints/");
+    expect(router.matchRoutes("/complaints/CMP-1001").at(-1)?.routeId).toBe(
+      "/complaints/$complaintId",
+    );
+    expect(router.matchRoutes("/submit").at(-1)?.routeId).toBe("/submit");
+  });
 });

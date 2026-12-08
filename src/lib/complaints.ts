@@ -85,6 +85,39 @@ export interface ComplaintStats {
 
 export const SAMPLE_COMPLAINTS: Array<Complaint> = [
   {
+    id: "CMP-1007",
+    title: "Damaged warehouse storage rack",
+    category: "Facilities & Safety",
+    description:
+      "Synthetic demonstration record. The original description was not available when this record was added to the built-in sample data.",
+    status: "Submitted",
+    submittedAt: "2026-12-08",
+    lastUpdatedAt: "2026-12-08",
+    department: "ABC Logistics Employee Self-Service",
+  },
+  {
+    id: "CMP-1006",
+    title: "Reject an incomplete complaint",
+    category: "IT & Equipment",
+    description:
+      "Several keys on my laptop keyboard are not responding while typing. This is affecting my daily work and productivity.",
+    status: "Submitted",
+    submittedAt: "2026-12-08",
+    lastUpdatedAt: "2026-12-08",
+    department: "ABC Logistics Employee Self-Service",
+  },
+  {
+    id: "CMP-1005",
+    title: "Delayed delivery of warehouse equipment",
+    category: "IT & Equipment",
+    description:
+      "The scheduled delivery of replacement warehouse equipment has been delayed, affecting daily depot operations.",
+    status: "Submitted",
+    submittedAt: "2026-12-08",
+    lastUpdatedAt: "2026-12-08",
+    department: "ABC Logistics Employee Self-Service",
+  },
+  {
     id: "CMP-1004",
     title: "Damaged dock leveller at Bay 4 in Birmingham depot",
     category: "Facilities & Safety",

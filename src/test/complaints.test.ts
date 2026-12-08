@@ -18,8 +18,8 @@ describe("Complaint domain rules", () => {
   it("computes counts across Submitted, In Progress, and Resolved statuses", () => {
     const stats = getComplaintStats(SAMPLE_COMPLAINTS);
 
-    expect(stats.total).toBe(4);
-    expect(stats.submitted).toBe(1);
+    expect(stats.total).toBe(7);
+    expect(stats.submitted).toBe(4);
     expect(stats.inProgress).toBe(2);
     expect(stats.resolved).toBe(1);
   });
@@ -45,7 +45,7 @@ describe("Complaint domain rules", () => {
   });
 
   it("generates the next sequential complaint ID", () => {
-    expect(generateNextComplaintId(SAMPLE_COMPLAINTS)).toBe("CMP-1005");
+    expect(generateNextComplaintId(SAMPLE_COMPLAINTS)).toBe("CMP-1008");
   });
 
   it("suggests IT & Equipment for a logistics scanner issue with confidence", () => {
@@ -79,7 +79,7 @@ describe("Complaint domain rules", () => {
   });
 
   it("builds a demonstration draft from the original complaint reference", () => {
-    const complaint = SAMPLE_COMPLAINTS[0];
+    const complaint = SAMPLE_COMPLAINTS.find((item) => item.id === "CMP-1004");
     expect(complaint).toBeDefined();
     if (complaint === undefined) {
       return;

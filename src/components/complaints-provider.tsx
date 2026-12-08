@@ -47,6 +47,12 @@ function readStoredComplaints(): Array<Complaint> | null {
   }
 }
 
+function mergeWithSampleComplaints(stored: ReadonlyArray<Complaint>): Array<Complaint> {
+  const storedIds = new Set(stored.map((item) => item.id));
+  const missingSamples = SAMPLE_COMPLAINTS.filter((item) => !storedIds.has(item.id));
+  return [...stored, ...missingSamples].toSorted((a, b) => b.id.localeCompare(a.id));
+}
+
 function saveComplaints(items: ReadonlyArray<Complaint>): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
@@ -62,7 +68,7 @@ export function ComplaintsProvider({ children }: { children: ReactNode }): React
   useEffect(() => {
     const stored = readStoredComplaints();
     if (stored !== null) {
-      setComplaints(stored);
+      setComplaints(mergeWithSampleComplaints(stored));
     }
   }, []);
 

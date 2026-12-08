@@ -1,26 +1,31 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 
-import {
-  SAMPLE_COMPLAINTS,
-  complaintListSchema,
-  generateNextComplaintId,
+import { createApprovedResponse, createPendingClassification } from "@/lib/ai-pilot";
+import type { AiCategorySuggestion } from "@/lib/ai-pilot";
+import { SAMPLE_COMPLAINTS, complaintListSchema, generateNextComplaintId } from "@/lib/complaints";
+import type {
+  ClassificationReview,
+  Complaint,
+  ComplaintCategory,
+  StaffResponseSource,
+  SubmitComplaintInput,
 } from "@/lib/complaints";
-import type { Complaint, SubmitComplaintInput } from "@/lib/complaints";
 
 const STORAGE_KEY = "deskline.complaints.v1";
 
 interface ComplaintsContextValue {
   complaints: ReadonlyArray<Complaint>;
-  addComplaint: (input: SubmitComplaintInput) => Complaint;
+  isStaffView: boolean;
+  setStaffView: (enabled: boolean) => void;
+  addComplaint: (
+    input: SubmitComplaintInput,
+    classificationReview?: ClassificationReview,
+  ) => Complaint;
   getComplaintById: (id: string) => Complaint | undefined;
+  saveClassificationSuggestion: (id: string, suggestion: AiCategorySuggestion) => void;
+  reviewClassification: (id: string, finalCategory: ComplaintCategory) => void;
+  saveApprovedResponse: (id: string, text: string, source: StaffResponseSource) => void;
 }
 
 const ComplaintsContext = createContext<ComplaintsContextValue | null>(null);
@@ -52,6 +57,7 @@ function saveComplaints(items: ReadonlyArray<Complaint>): void {
 
 export function ComplaintsProvider({ children }: { children: ReactNode }): ReactElement {
   const [complaints, setComplaints] = useState<Array<Complaint>>(SAMPLE_COMPLAINTS);
+  const [isStaffView, setStaffView] = useState(false);
 
   useEffect(() => {
     const stored = readStoredComplaints();
@@ -61,7 +67,7 @@ export function ComplaintsProvider({ children }: { children: ReactNode }): React
   }, []);
 
   const addComplaint = useCallback(
-    (input: SubmitComplaintInput): Complaint => {
+    (input: SubmitComplaintInput, classificationReview?: ClassificationReview): Complaint => {
       const today = new Date().toISOString().slice(0, 10);
       const created: Complaint = {
         id: generateNextComplaintId(complaints),
@@ -71,8 +77,11 @@ export function ComplaintsProvider({ children }: { children: ReactNode }): React
         status: "Submitted",
         submittedAt: today,
         lastUpdatedAt: today,
-        department: "Employee Self-Service",
+        department: "ABC Logistics Employee Self-Service",
       };
+      if (classificationReview !== undefined) {
+        created.classificationReview = classificationReview;
+      }
       setComplaints((prev) => {
         const next = [created, ...prev];
         saveComplaints(next);
@@ -90,13 +99,83 @@ export function ComplaintsProvider({ children }: { children: ReactNode }): React
     [complaints],
   );
 
+  const updateComplaint = useCallback(
+    (id: string, update: (complaint: Complaint) => Complaint): void => {
+      setComplaints((prev) => {
+        const next = prev.map((complaint) => (complaint.id === id ? update(complaint) : complaint));
+        saveComplaints(next);
+        return next;
+      });
+    },
+    [],
+  );
+
+  const saveClassificationSuggestion = useCallback(
+    (id: string, suggestion: AiCategorySuggestion): void => {
+      updateComplaint(id, (complaint) => ({
+        ...complaint,
+        classificationReview: createPendingClassification(suggestion),
+      }));
+    },
+    [updateComplaint],
+  );
+
+  const reviewClassification = useCallback(
+    (id: string, finalCategory: ComplaintCategory): void => {
+      updateComplaint(id, (complaint) => {
+        const existing = complaint.classificationReview;
+        return {
+          ...complaint,
+          classificationReview:
+            existing === undefined
+              ? {
+                  suggestedCategory: null,
+                  confidence: null,
+                  reviewStatus: "Approved",
+                  finalCategory,
+                  source: "Manual",
+                }
+              : {
+                  ...existing,
+                  reviewStatus: "Approved",
+                  finalCategory,
+                },
+        };
+      });
+    },
+    [updateComplaint],
+  );
+
+  const saveApprovedResponse = useCallback(
+    (id: string, text: string, source: StaffResponseSource): void => {
+      updateComplaint(id, (complaint) => ({
+        ...complaint,
+        staffResponse: createApprovedResponse(text, source, new Date().toISOString()),
+      }));
+    },
+    [updateComplaint],
+  );
+
   const value = useMemo<ComplaintsContextValue>(
     () => ({
       complaints,
+      isStaffView,
+      setStaffView,
       addComplaint,
       getComplaintById,
+      saveClassificationSuggestion,
+      reviewClassification,
+      saveApprovedResponse,
     }),
-    [complaints, addComplaint, getComplaintById],
+    [
+      complaints,
+      isStaffView,
+      addComplaint,
+      getComplaintById,
+      saveClassificationSuggestion,
+      reviewClassification,
+      saveApprovedResponse,
+    ],
   );
 
   return <ComplaintsContext.Provider value={value}>{children}</ComplaintsContext.Provider>;

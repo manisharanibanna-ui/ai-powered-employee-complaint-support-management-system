@@ -9,15 +9,15 @@ import { formatDisplayDate, getComplaintStats } from "@/lib/complaints";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Dashboard · DeskLine Complaint Portal" },
+      { title: "Dashboard · ABC Logistics Complaint Handling System" },
       {
         name: "description",
-        content: "Overview of employee complaint statistics and recent submitted complaints.",
+        content: "Overview of ABC Logistics employee complaints and recent submissions.",
       },
-      { property: "og:title", content: "Dashboard · DeskLine Complaint Portal" },
+      { property: "og:title", content: "Dashboard · ABC Logistics Complaint Handling System" },
       {
         property: "og:description",
-        content: "Overview of employee complaint statistics and recent submitted complaints.",
+        content: "Overview of ABC Logistics employee complaints and recent submissions.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -42,7 +42,7 @@ function DashboardPage(): ReactElement {
             Complaint Dashboard
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Track your submitted workplace issues and review their current progress.
+            Track your submitted depot, transport, and workplace issues and review their progress.
           </p>
         </div>
         <Link
@@ -53,7 +53,10 @@ function DashboardPage(): ReactElement {
         </Link>
       </section>
 
-      <section aria-label="Complaint statistics" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      <section
+        aria-label="Complaint statistics"
+        className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
+      >
         <div className="rounded-lg border border-border bg-card p-4">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-medium">Total Complaints</span>

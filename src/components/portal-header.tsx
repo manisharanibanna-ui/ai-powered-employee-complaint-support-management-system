@@ -1,8 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { ClipboardList, LayoutDashboard, Plus, ShieldCheck } from "lucide-react";
+import { ClipboardList, LayoutDashboard, Plus, ShieldCheck, UserCheck } from "lucide-react";
 import type { ReactElement } from "react";
 
+import { useComplaints } from "@/components/complaints-provider";
+
 export function PortalHeader(): ReactElement {
+  const { isStaffView, setStaffView } = useComplaints();
+
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -11,8 +15,8 @@ export function PortalHeader(): ReactElement {
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
           </span>
           <span className="flex flex-col leading-tight">
-            <span className="text-sm font-semibold tracking-tight">DeskLine</span>
-            <span className="text-xs text-muted-foreground">Employee Complaint Portal</span>
+            <span className="text-sm font-semibold tracking-tight">ABC Logistics</span>
+            <span className="text-xs text-muted-foreground">Complaint Handling System</span>
           </span>
         </Link>
 
@@ -57,6 +61,23 @@ export function PortalHeader(): ReactElement {
             <span className="sm:hidden">Submit</span>
           </Link>
         </nav>
+
+        <button
+          type="button"
+          aria-pressed={isStaffView}
+          onClick={() => {
+            setStaffView(!isStaffView);
+          }}
+          className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+            isStaffView
+              ? "border-primary bg-accent text-accent-foreground"
+              : "border-input bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
+          }`}
+          title="Demonstration staff controls; no real staff authentication"
+        >
+          <UserCheck className="h-4 w-4" aria-hidden="true" />
+          {isStaffView ? "Exit staff demo" : "Staff demo"}
+        </button>
       </div>
     </header>
   );

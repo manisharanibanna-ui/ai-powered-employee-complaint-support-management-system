@@ -3,6 +3,7 @@ import { ArrowLeft, Calendar, Check, FolderOpen, Hash } from "lucide-react";
 import type { ReactElement } from "react";
 
 import { useComplaints } from "@/components/complaints-provider";
+import { StaffAiPilot } from "@/components/staff-ai-pilot";
 import { StatusBadge } from "@/components/status-badge";
 import { COMPLAINT_STATUSES, formatDisplayDate } from "@/lib/complaints";
 import type { ComplaintStatus } from "@/lib/complaints";
@@ -10,15 +11,15 @@ import type { ComplaintStatus } from "@/lib/complaints";
 export const Route = createFileRoute("/complaints/$complaintId")({
   head: () => ({
     meta: [
-      { title: "Complaint Details · DeskLine Complaint Portal" },
+      { title: "Complaint Details · ABC Logistics" },
       {
         name: "description",
-        content: "View full complaint information and current resolution status.",
+        content: "View ABC Logistics complaint information and current resolution status.",
       },
-      { property: "og:title", content: "Complaint Details · DeskLine Complaint Portal" },
+      { property: "og:title", content: "Complaint Details · ABC Logistics" },
       {
         property: "og:description",
-        content: "View full complaint information and current resolution status.",
+        content: "View ABC Logistics complaint information and current resolution status.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -33,7 +34,7 @@ function getStatusStepIndex(status: ComplaintStatus): number {
 
 function ComplaintDetailsPage(): ReactElement {
   const { complaintId } = Route.useParams();
-  const { getComplaintById } = useComplaints();
+  const { getComplaintById, isStaffView } = useComplaints();
   const complaint = getComplaintById(complaintId);
 
   if (complaint === undefined) {
@@ -175,6 +176,15 @@ function ComplaintDetailsPage(): ReactElement {
           </div>
         </dl>
       </article>
+
+      {isStaffView ? (
+        <StaffAiPilot key={complaint.id} complaint={complaint} />
+      ) : (
+        <aside className="rounded-lg border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
+          <span className="font-medium text-foreground">Staff AI pilot:</span> authorized reviewer
+          controls are available through the clearly labelled Staff demo view.
+        </aside>
+      )}
     </div>
   );
 }

@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  createApprovedResponse,
+  createPendingClassification,
+  generateDemonstrationResponse,
+  suggestComplaintCategory,
+} from "@/lib/ai-pilot";
+import {
   SAMPLE_COMPLAINTS,
+  complaintListSchema,
   generateNextComplaintId,
   getComplaintStats,
   submitComplaintSchema,
@@ -39,5 +46,56 @@ describe("Complaint domain rules", () => {
 
   it("generates the next sequential complaint ID", () => {
     expect(generateNextComplaintId(SAMPLE_COMPLAINTS)).toBe("CMP-1005");
+  });
+
+  it("suggests IT & Equipment for a logistics scanner issue with confidence", () => {
+    const suggestion = suggestComplaintCategory(
+      "The handheld scanner and warehouse management system lose network connection during loading.",
+    );
+
+    expect(suggestion.category).toBe("IT & Equipment");
+    expect(suggestion.confidence).toBeGreaterThanOrEqual(70);
+  });
+
+  it("keeps a low-confidence category suggestion pending staff review", () => {
+    const suggestion = suggestComplaintCategory("Please look into this concern at our site.");
+    const review = createPendingClassification(suggestion);
+
+    expect(suggestion.confidence).toBeLessThan(70);
+    expect(review.reviewStatus).toBe("Pending review");
+    expect(review.finalCategory).toBeNull();
+  });
+
+  it("saves an approved response as not sent", () => {
+    const response = createApprovedResponse(
+      "  A depot coordinator will review Bay 4.  ",
+      "AI-generated draft",
+      "2026-12-08T05:21:00.000Z",
+    );
+
+    expect(response.text).toBe("A depot coordinator will review Bay 4.");
+    expect(response.status).toBe("Approved");
+    expect(response.deliveryStatus).toBe("Not sent");
+  });
+
+  it("builds a demonstration draft from the original complaint reference", () => {
+    const complaint = SAMPLE_COMPLAINTS[0];
+    expect(complaint).toBeDefined();
+    if (complaint === undefined) {
+      return;
+    }
+
+    const draft = generateDemonstrationResponse(complaint);
+
+    expect(draft).toContain("CMP-1004");
+    expect(draft).toContain("dock leveller");
+    expect(draft).toContain("facilities and safety team");
+  });
+
+  it("accepts existing complaint records without AI pilot fields", () => {
+    expect(complaintListSchema.safeParse(SAMPLE_COMPLAINTS).success).toBe(true);
+    expect(
+      SAMPLE_COMPLAINTS.every((complaint) => complaint.classificationReview === undefined),
+    ).toBe(true);
   });
 });

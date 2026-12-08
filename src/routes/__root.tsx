@@ -81,15 +81,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "DeskLine — Employee Complaint Portal" },
+      { title: "ABC Logistics — Complaint Handling System" },
       {
         name: "description",
-        content: "Submit employee complaints, review submitted cases, and track resolution status.",
+        content: "Submit ABC Logistics complaints, review cases, and track resolution status.",
       },
-      { property: "og:title", content: "DeskLine — Employee Complaint Portal" },
+      { property: "og:title", content: "ABC Logistics — Complaint Handling System" },
       {
         property: "og:description",
-        content: "Submit employee complaints, review submitted cases, and track resolution status.",
+        content: "Submit ABC Logistics complaints, review cases, and track resolution status.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -140,7 +140,8 @@ function RootComponent() {
             <Outlet />
           </main>
           <footer className="border-t border-border py-4 text-center text-xs text-muted-foreground">
-            DeskLine Complaint Management Portal · Educational prototype with synthetic sample data
+            ABC Logistics Complaint Handling System · Educational prototype with synthetic sample
+            data
           </footer>
         </div>
         <Toaster position="bottom-right" />

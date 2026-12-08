@@ -9,15 +9,15 @@ import { formatDisplayDate } from "@/lib/complaints";
 export const Route = createFileRoute("/complaints/")({
   head: () => ({
     meta: [
-      { title: "Complaints · DeskLine Complaint Portal" },
+      { title: "My Complaints · ABC Logistics" },
       {
         name: "description",
-        content: "Browse all submitted employee complaints, categories, and statuses.",
+        content: "Browse ABC Logistics complaints, categories, references, and statuses.",
       },
-      { property: "og:title", content: "Complaints · DeskLine Complaint Portal" },
+      { property: "og:title", content: "My Complaints · ABC Logistics" },
       {
         property: "og:description",
-        content: "Browse all submitted employee complaints, categories, and statuses.",
+        content: "Browse ABC Logistics complaints, categories, references, and statuses.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -48,7 +48,10 @@ function ComplaintListPage(): ReactElement {
         </Link>
       </section>
 
-      <section aria-label="Complaint list" className="overflow-hidden rounded-lg border border-border bg-card">
+      <section
+        aria-label="Complaint list"
+        className="overflow-hidden rounded-lg border border-border bg-card"
+      >
         {complaints.length === 0 ? (
           <div className="p-10 text-center text-sm text-muted-foreground">
             No complaints found. Submit a new complaint to record your issue.

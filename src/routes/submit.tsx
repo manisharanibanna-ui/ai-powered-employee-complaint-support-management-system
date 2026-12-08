@@ -3,28 +3,31 @@ import { useState } from "react";
 import type { ReactElement, SyntheticEvent } from "react";
 import { toast } from "sonner";
 
+import {
+  LOW_CONFIDENCE_THRESHOLD,
+  createPendingClassification,
+  suggestComplaintCategory,
+} from "@/lib/ai-pilot";
+import type { AiCategorySuggestion } from "@/lib/ai-pilot";
 import { useComplaints } from "@/components/complaints-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  COMPLAINT_CATEGORIES,
-  submitComplaintSchema,
-} from "@/lib/complaints";
+import { COMPLAINT_CATEGORIES, submitComplaintSchema } from "@/lib/complaints";
 
 export const Route = createFileRoute("/submit")({
   head: () => ({
     meta: [
-      { title: "Submit Complaint · DeskLine Complaint Portal" },
+      { title: "Submit Complaint · ABC Logistics" },
       {
         name: "description",
-        content: "Record a new employee complaint with title, category, and description.",
+        content: "Record an ABC Logistics complaint with a category and full description.",
       },
-      { property: "og:title", content: "Submit Complaint · DeskLine Complaint Portal" },
+      { property: "og:title", content: "Submit Complaint · ABC Logistics" },
       {
         property: "og:description",
-        content: "Record a new employee complaint with title, category, and description.",
+        content: "Record an ABC Logistics complaint with a category and full description.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -53,6 +56,8 @@ function SubmitComplaintPage(): ReactElement {
   const [category, setCategory] = useState("");
   const [description, setDescription] = useState("");
   const [errors, setErrors] = useState<FormErrors>(EMPTY_ERRORS);
+  const [categorySuggestion, setCategorySuggestion] = useState<AiCategorySuggestion | null>(null);
+  const [aiMessage, setAiMessage] = useState<string | null>(null);
 
   function handleSubmit(event: SyntheticEvent<HTMLFormElement>): void {
     event.preventDefault();
@@ -84,12 +89,34 @@ function SubmitComplaintPage(): ReactElement {
     }
 
     setErrors(EMPTY_ERRORS);
-    const created = addComplaint(parsed.data);
+    const created = addComplaint(
+      parsed.data,
+      categorySuggestion === null ? undefined : createPendingClassification(categorySuggestion),
+    );
     toast.success(`Complaint ${created.id} submitted.`);
     void navigate({
       to: "/complaints/$complaintId",
       params: { complaintId: created.id },
     });
+  }
+
+  function handleSuggestCategory(): void {
+    setAiMessage(null);
+    if (description.trim().length < 15) {
+      setAiMessage(
+        "AI assistance is unavailable until a fuller description is entered. You can select a category manually.",
+      );
+      return;
+    }
+
+    try {
+      setCategorySuggestion(suggestComplaintCategory(description));
+    } catch {
+      setCategorySuggestion(null);
+      setAiMessage(
+        "AI assistance is currently unavailable. You can still select a category and submit manually.",
+      );
+    }
   }
 
   return (
@@ -99,7 +126,8 @@ function SubmitComplaintPage(): ReactElement {
           Submit a Complaint
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Provide a clear summary of your workplace issue so it can be recorded and tracked.
+          Provide a clear summary of your ABC Logistics workplace issue so it can be recorded and
+          tracked.
         </p>
       </div>
 
@@ -121,7 +149,7 @@ function SubmitComplaintPage(): ReactElement {
                 setErrors((prev) => ({ ...prev, title: null }));
               }
             }}
-            placeholder="e.g. Flickering overhead lighting in Conference Room B"
+            placeholder="e.g. Faulty handheld scanner at Coventry loading bay 6"
             aria-invalid={errors.title !== null}
             aria-describedby={errors.title === null ? undefined : "title-error"}
             maxLength={120}
@@ -172,11 +200,13 @@ function SubmitComplaintPage(): ReactElement {
             value={description}
             onChange={(event) => {
               setDescription(event.target.value);
+              setCategorySuggestion(null);
+              setAiMessage(null);
               if (errors.description !== null) {
                 setErrors((prev) => ({ ...prev, description: null }));
               }
             }}
-            placeholder="Describe what happened, where it occurred, and any relevant dates."
+            placeholder="Describe the depot, route, shipment equipment, or pay issue and relevant dates."
             aria-invalid={errors.description !== null}
             aria-describedby={errors.description === null ? undefined : "description-error"}
             maxLength={1500}
@@ -191,6 +221,71 @@ function SubmitComplaintPage(): ReactElement {
             </p>
           )}
         </div>
+
+        <section
+          aria-labelledby="ai-category-heading"
+          className="space-y-3 rounded-md border border-primary/30 bg-muted/30 p-4"
+        >
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 id="ai-category-heading" className="text-sm font-semibold text-foreground">
+                  Optional AI category assistance
+                </h2>
+                <span className="rounded-full border border-primary/30 bg-accent px-2 py-0.5 text-xs font-medium text-accent-foreground">
+                  Demonstration
+                </span>
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                No live AI model is connected. Any suggestion remains pending staff review.
+              </p>
+            </div>
+            <Button type="button" variant="outline" size="sm" onClick={handleSuggestCategory}>
+              Suggest category
+            </Button>
+          </div>
+
+          {categorySuggestion === null ? null : (
+            <div className="rounded-md border border-border bg-card p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-medium text-foreground">{categorySuggestion.category}</p>
+                <span className="text-sm font-semibold text-primary">
+                  {categorySuggestion.confidence}% confidence
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Demonstration suggestion · Pending staff review · Not finalized
+              </p>
+              {categorySuggestion.confidence < LOW_CONFIDENCE_THRESHOLD ? (
+                <p className="mt-2 text-xs font-medium text-status-progress">
+                  Low confidence: staff must review this suggestion; it will not finalize
+                  automatically.
+                </p>
+              ) : null}
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="mt-2 px-0"
+                onClick={() => {
+                  setCategory(categorySuggestion.category);
+                  setErrors((prev) => ({ ...prev, category: null }));
+                }}
+              >
+                Use suggested category
+              </Button>
+            </div>
+          )}
+
+          {aiMessage === null ? null : (
+            <p
+              role="alert"
+              className="rounded-md border border-status-progress-border bg-status-progress-bg p-3 text-xs text-status-progress"
+            >
+              {aiMessage}
+            </p>
+          )}
+        </section>
 
         <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
           <Button type="button" variant="outline" asChild>

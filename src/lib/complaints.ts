@@ -14,6 +14,33 @@ export const COMPLAINT_CATEGORIES = [
 
 export type ComplaintCategory = (typeof COMPLAINT_CATEGORIES)[number];
 
+export function isComplaintCategory(value: string): value is ComplaintCategory {
+  return COMPLAINT_CATEGORIES.some((category) => category === value);
+}
+
+export const CLASSIFICATION_REVIEW_STATUSES = ["Pending review", "Approved"] as const;
+
+export const classificationReviewSchema = z.object({
+  suggestedCategory: z.enum(COMPLAINT_CATEGORIES).nullable(),
+  confidence: z.number().min(0).max(100).nullable(),
+  reviewStatus: z.enum(CLASSIFICATION_REVIEW_STATUSES),
+  finalCategory: z.enum(COMPLAINT_CATEGORIES).nullable(),
+  source: z.enum(["Demonstration AI", "Manual"]),
+});
+
+export type ClassificationReview = z.infer<typeof classificationReviewSchema>;
+
+export const staffResponseSchema = z.object({
+  text: z.string().min(1),
+  source: z.enum(["AI-generated draft", "Manual response"]),
+  status: z.literal("Approved"),
+  deliveryStatus: z.literal("Not sent"),
+  approvedAt: z.string().min(1),
+});
+
+export type StaffResponse = z.infer<typeof staffResponseSchema>;
+export type StaffResponseSource = StaffResponse["source"];
+
 export const complaintSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
@@ -23,6 +50,8 @@ export const complaintSchema = z.object({
   submittedAt: z.string().min(1),
   lastUpdatedAt: z.string().min(1),
   department: z.string().min(1),
+  classificationReview: classificationReviewSchema.optional(),
+  staffResponse: staffResponseSchema.optional(),
 });
 
 export type Complaint = z.infer<typeof complaintSchema>;
@@ -57,47 +86,47 @@ export interface ComplaintStats {
 export const SAMPLE_COMPLAINTS: Array<Complaint> = [
   {
     id: "CMP-1004",
-    title: "Broken air conditioning on 3rd floor east wing",
+    title: "Damaged dock leveller at Bay 4 in Birmingham depot",
     category: "Facilities & Safety",
     description:
-      "The ventilation unit near desks 3E-10 through 3E-22 has been blowing warm air since Monday morning, making afternoon work uncomfortable.",
+      "The dock leveller at Bay 4 has a damaged hydraulic hinge and cannot sit flush with incoming trailers. Loading was paused after the night-shift supervisor inspected the bay.",
     status: "Submitted",
     submittedAt: "2026-12-05",
     lastUpdatedAt: "2026-12-05",
-    department: "Operations",
+    department: "Birmingham Depot Operations",
   },
   {
     id: "CMP-1003",
-    title: "Monitor docking station intermittently disconnects",
+    title: "Handheld scanner disconnects during trailer loading",
     category: "IT & Equipment",
     description:
-      "My USB-C dock drops both external displays and wired network several times a day during video meetings, requiring a full cable reset.",
+      "My handheld scanner loses its Wi-Fi connection several times during each trailer load. Parcel scans then fail to reach the warehouse management system until the device restarts.",
     status: "In Progress",
     submittedAt: "2026-12-02",
     lastUpdatedAt: "2026-12-04",
-    department: "Product Engineering",
+    department: "Parcel Operations",
   },
   {
     id: "CMP-1002",
-    title: "Overtime hours missing from November payslip",
+    title: "Weekend trunking overtime missing from November payslip",
     category: "Payroll & Benefits",
     description:
-      "Six approved weekend support hours from November 21 do not appear on the latest statement. Manager approval was submitted on time.",
+      "Six approved weekend trunking hours from November 21 do not appear on my latest payslip. My transport manager approved the driver hours before the payroll cut-off.",
     status: "In Progress",
     submittedAt: "2026-11-28",
     lastUpdatedAt: "2026-12-03",
-    department: "Customer Support",
+    department: "Linehaul Drivers",
   },
   {
     id: "CMP-1001",
-    title: "Excessive noise near quiet focus zone",
+    title: "Excessive noise beside the drivers’ rest area",
     category: "Workplace Environment",
     description:
-      "Frequent impromptu stand-ups outside the north quiet zone disrupt focused work. Clear signage and an alternate huddle area were requested.",
+      "Frequent loading team briefings outside the drivers’ rest area disrupt statutory breaks between trunking shifts. A separate briefing space was requested from depot management.",
     status: "Resolved",
     submittedAt: "2026-11-19",
     lastUpdatedAt: "2026-11-26",
-    department: "Design",
+    department: "Driver Services",
   },
 ];
 

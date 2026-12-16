@@ -117,7 +117,25 @@ This application is an educational prototype, not a production-ready complaint-m
 - AI assistance is demonstrative and requires human review.
 - The prototype should not be used to store real customer or confidential business information.
 
-## 10. Version Control
+## 10. Security and Privacy Review
+
+A security and privacy review was conducted on the educational prototype.
+
+Key findings:
+
+- No exposed API keys, passwords, tokens or secret settings were identified.
+- Staff demonstration tools are not protected by real authentication or role-based authorisation.
+- Complaint records are not linked to individual employee accounts.
+- Data is stored in browser-local storage rather than a protected shared database.
+- Confidentiality controls and audit logs are not implemented.
+- Input validation is primarily browser-side.
+- A supporting development library warning was identified, but its current status was not confirmed through a fresh dependency check.
+- A deeper security scan completed without findings; this does not establish production readiness.
+
+No security fixes were made during this review. The application uses synthetic demonstration data only.
+
+**Production-readiness recommendation:** Implement authentication, role-based access, employee-specific complaint visibility, secure shared storage, confidentiality controls and audit logging before handling real complaints.
+## 11. Version Control
 
 The project is maintained in GitHub and connected to Lovable.
 
@@ -125,6 +143,6 @@ Repository: https://github.com/manisharanibanna-ui/clearpath-complaint-tracker
 
 The `main` branch contains the project source code and README documentation.
 
-## 11. Acknowledgement
+## 12. Acknowledgement
 
 This prototype was developed using [Lovable](https://lovable.dev) as part of an educational Business Analysis and AI-enabled solution project.

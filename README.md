@@ -1,66 +1,130 @@
-# Clearpath Complaint Tracker
+# ClearPath Complaint Management Portal
 
-Create a Complaint Management Portal based on the following product requirements.
+## 1. Project Overview
 
-The application should allow employees to submit complaints, view their submitted complaints and track complaint status.
+ClearPath Complaint Management Portal is an educational web application designed to demonstrate how employees can submit complaints, view their submitted complaints, and track complaint status.
 
-Core user stories:
+The prototype is based on the complaint-handling process for ABC Logistics.
 
-As an employee, I want to submit a complaint so that my issue can be recorded.
+**Live Application:** https://clearpath-complaint-tracker.lovable.app
 
-As an employee, I want to view my complaints so that I can track them.
+## 2. Project Objectives
 
-As an employee, I want to view complaint details and status so that I understand the progress.
+- Allow employees to submit complaints.
+- Allow employees to view their complaints.
+- Display complaint details and current status.
+- Help demonstrate a structured complaint-management process.
+- Demonstrate staff-facing AI assistance with human review.
 
-Required screens:
+## 3. Core Features
 
-Dashboard – Display complaint statistics and recent complaints.
+- **Dashboard:** Displays complaint statistics and recent complaints.
+- **Complaint List:** Displays complaint titles, categories, and statuses.
+- **Complaint Details:** Shows individual complaint information and progress.
+- **Submit Complaint:** Provides a form to record a complaint.
+- **Status Tracking:** Supports Submitted, In Progress, and Resolved statuses.
+- **Form Validation:** Includes basic validation for complaint submission.
+- **AI Assistance Demonstration:** Shows how AI-generated drafts can support staff complaint handling.
 
-Complaint List – Display complaint titles, categories and statuses.
+## 4. Technology Stack
 
-Complaint Details – Display complete complaint information and status.
+- React
+- TypeScript
+- TanStack Start
+- Tailwind CSS
+- Lovable for prototype development
+- GitHub for source-code management and version control
 
-Submit Complaint – Provide a form with title, category and description.
+## 5. Sample Data
 
-Requirements:
+The application uses synthetic sample complaint data for demonstration.
 
-Provide working navigation between screens.
+Examples include:
 
-Allow users to submit a complaint.
+- CMP-1004 – Damaged dock leveller at Bay 4 in Birmingham depot.
+- CMP-1005 – Delayed delivery of warehouse equipment.
+- CMP-1006 – Reject an incomplete complaint.
+- CMP-1007 – Damaged warehouse storage rack.
 
-Display submitted complaints in the list.
+No real customer information or credentials should be used.
 
-Allow users to open individual complaints.
+## 6. AI Functionality and Limitations
 
-Show Submitted, In Progress and Resolved statuses.
+The staff AI assistance is demonstrated as a prototype capability.
 
-Include basic form validation.
+- AI-generated content is intended to assist staff.
+- Staff must review and approve generated drafts.
+- AI output should not automatically determine complaint outcomes.
+- The prototype does not establish that a live production AI model is connected.
+- Human oversight is required for decisions and customer-facing communication.
 
-Use synthetic sample data only.
+## 7. Installation and Local Setup
 
-Design a clean, simple and responsive web application. Make the three core user stories demonstrable through interactive functionality.
+### Prerequisites
 
-This is an educational prototype, not a production application. Do not use real customer data or credentials.
+- Node.js and npm
+- Git
+- A code editor such as Visual Studio Code
 
-This project was built with [Lovable](https://lovable.dev).
+### Steps
 
-**Live app**: https://clearpath-complaint-tracker.lovable.app
+1. Clone the repository:
 
-## Build with Lovable
+   ```bash
+   git clone https://github.com/manisharanibanna-ui/clearpath-complaint-tracker.git
+   ```
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/e59ddff1-6201-4099-a20a-348c76b2f453).
+2. Open the project folder:
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+   ```bash
+   cd clearpath-complaint-tracker
+   ```
 
-## Development
+3. Install dependencies:
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+   ```bash
+   npm install
+   ```
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+4. Start the development server:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Open the local URL displayed in the terminal.
+
+## 8. Testing and Validation
+
+The project was evaluated through the associated BA08 backlog and UAT activities and cross-functional QA work.
+
+Testing areas include:
+
+- Complaint submission and form validation.
+- Complaint list and detail navigation.
+- Complaint status visibility.
+- Dashboard statistics.
+- Expected behaviour of the core user stories.
+
+The BA08 Playwright cross-functional checks included five tests, with a strict-mode locator issue addressed during the testing process. Consult the final test report for the exact execution outcome.
+
+## 9. Educational Scope and Limitations
+
+This application is an educational prototype, not a production-ready complaint-management system.
+
+- Synthetic sample data is used.
+- Production authentication and deployment security have not been established by this README.
+- AI assistance is demonstrative and requires human review.
+- The prototype should not be used to store real customer or confidential business information.
+
+## 10. Version Control
+
+The project is maintained in GitHub and connected to Lovable.
+
+Repository: https://github.com/manisharanibanna-ui/clearpath-complaint-tracker
+
+The `main` branch contains the project source code and README documentation.
+
+## 11. Acknowledgement
+
+This prototype was developed using [Lovable](https://lovable.dev) as part of an educational Business Analysis and AI-enabled solution project.

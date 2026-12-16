@@ -54,3 +54,7 @@ belong to this project, so change one only when the user asks for a different
 standard. Only Oxlint loads `tools/oxlint/`, `@cloudflare/oxlint-config`,
 `@oxlint/plugins` and `oxlint-tsgolint`, so keep them even when a tool reports
 them unused.
+
+## Complaint categories
+
+- Staff category edits go through `applyStaffCategoryChange` in `src/lib/complaints.ts`, which keeps the first submitted category in `originalCategory`. Why: the displayed category must update while the original complaint information stays preserved.

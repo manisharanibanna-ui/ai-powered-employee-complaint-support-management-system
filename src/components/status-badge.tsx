@@ -3,12 +3,9 @@ import type { ReactElement } from "react";
 import type { ComplaintStatus } from "@/lib/complaints";
 
 const STATUS_STYLES: Record<ComplaintStatus, string> = {
-  Submitted:
-    "bg-status-submitted-bg text-status-submitted border-status-submitted-border",
-  "In Progress":
-    "bg-status-progress-bg text-status-progress border-status-progress-border",
-  Resolved:
-    "bg-status-resolved-bg text-status-resolved border-status-resolved-border",
+  Submitted: "bg-status-submitted-bg text-status-submitted border-status-submitted-border",
+  "In Progress": "bg-status-progress-bg text-status-progress border-status-progress-border",
+  Resolved: "bg-status-resolved-bg text-status-resolved border-status-resolved-border",
 };
 
 const STATUS_DOTS: Record<ComplaintStatus, string> = {

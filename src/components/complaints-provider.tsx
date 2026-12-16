@@ -3,7 +3,12 @@ import type { ReactElement, ReactNode } from "react";
 
 import { createApprovedResponse, createPendingClassification } from "@/lib/ai-pilot";
 import type { AiCategorySuggestion } from "@/lib/ai-pilot";
-import { SAMPLE_COMPLAINTS, complaintListSchema, generateNextComplaintId } from "@/lib/complaints";
+import {
+  SAMPLE_COMPLAINTS,
+  applyStaffCategoryChange,
+  complaintListSchema,
+  generateNextComplaintId,
+} from "@/lib/complaints";
 import type {
   ClassificationReview,
   Complaint,
@@ -26,6 +31,7 @@ interface ComplaintsContextValue {
   saveClassificationSuggestion: (id: string, suggestion: AiCategorySuggestion) => void;
   reviewClassification: (id: string, finalCategory: ComplaintCategory) => void;
   saveApprovedResponse: (id: string, text: string, source: StaffResponseSource) => void;
+  updateComplaintCategory: (id: string, category: ComplaintCategory) => void;
 }
 
 const ComplaintsContext = createContext<ComplaintsContextValue | null>(null);
@@ -162,6 +168,14 @@ export function ComplaintsProvider({ children }: { children: ReactNode }): React
     [updateComplaint],
   );
 
+  const updateComplaintCategory = useCallback(
+    (id: string, category: ComplaintCategory): void => {
+      const today = new Date().toISOString().slice(0, 10);
+      updateComplaint(id, (complaint) => applyStaffCategoryChange(complaint, category, today));
+    },
+    [updateComplaint],
+  );
+
   const value = useMemo<ComplaintsContextValue>(
     () => ({
       complaints,
@@ -172,6 +186,7 @@ export function ComplaintsProvider({ children }: { children: ReactNode }): React
       saveClassificationSuggestion,
       reviewClassification,
       saveApprovedResponse,
+      updateComplaintCategory,
     }),
     [
       complaints,
@@ -181,6 +196,7 @@ export function ComplaintsProvider({ children }: { children: ReactNode }): React
       saveClassificationSuggestion,
       reviewClassification,
       saveApprovedResponse,
+      updateComplaintCategory,
     ],
   );
 

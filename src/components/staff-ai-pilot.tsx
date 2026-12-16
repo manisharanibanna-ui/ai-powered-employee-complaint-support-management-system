@@ -12,7 +12,7 @@ import { useComplaints } from "@/components/complaints-provider";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { COMPLAINT_CATEGORIES, isComplaintCategory } from "@/lib/complaints";
+import { COMPLAINT_CATEGORIES, getOriginalCategory, isComplaintCategory } from "@/lib/complaints";
 import type { Complaint, ComplaintCategory, StaffResponseSource } from "@/lib/complaints";
 
 const SELECT_CLASS_NAME =
@@ -130,7 +130,8 @@ export function StaffAiPilot({ complaint }: { complaint: Complaint }): ReactElem
             AI-assisted complaint classification
           </h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            Original submitted category: <span className="font-medium">{complaint.category}</span>
+            Original submitted category:{" "}
+            <span className="font-medium">{getOriginalCategory(complaint)}</span>
           </p>
         </div>
 

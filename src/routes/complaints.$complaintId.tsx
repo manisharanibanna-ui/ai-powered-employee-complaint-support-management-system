@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 
 import { useComplaints } from "@/components/complaints-provider";
 import { StaffAiPilot } from "@/components/staff-ai-pilot";
+import { StaffCategoryEditor } from "@/components/staff-category-editor";
 import { StatusBadge } from "@/components/status-badge";
 import { COMPLAINT_STATUSES, formatDisplayDate } from "@/lib/complaints";
 import type { ComplaintStatus } from "@/lib/complaints";
@@ -158,6 +159,11 @@ function ComplaintDetailsPage(): ReactElement {
           <div>
             <dt className="text-xs text-muted-foreground">Category</dt>
             <dd className="mt-1 font-medium text-foreground">{complaint.category}</dd>
+            {complaint.originalCategory === undefined ? null : (
+              <dd className="mt-0.5 text-xs text-muted-foreground">
+                Updated by staff · originally {complaint.originalCategory}
+              </dd>
+            )}
           </div>
           <div>
             <dt className="inline-flex items-center gap-1 text-xs text-muted-foreground">
@@ -178,11 +184,14 @@ function ComplaintDetailsPage(): ReactElement {
       </article>
 
       {isStaffView ? (
-        <StaffAiPilot key={complaint.id} complaint={complaint} />
+        <>
+          <StaffCategoryEditor key={`category-${complaint.id}`} complaint={complaint} />
+          <StaffAiPilot key={complaint.id} complaint={complaint} />
+        </>
       ) : (
         <aside className="rounded-lg border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
-          <span className="font-medium text-foreground">Staff AI pilot:</span> authorized reviewer
-          controls are available through the clearly labelled Staff demo view.
+          <span className="font-medium text-foreground">Staff tools:</span> category editing and AI
+          pilot reviewer controls are available through the clearly labelled Staff demo view.
         </aside>
       )}
     </div>

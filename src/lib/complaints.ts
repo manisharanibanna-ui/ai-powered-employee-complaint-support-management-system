@@ -50,6 +50,7 @@ export const complaintSchema = z.object({
   submittedAt: z.string().min(1),
   lastUpdatedAt: z.string().min(1),
   department: z.string().min(1),
+  originalCategory: z.enum(COMPLAINT_CATEGORIES).optional(),
   classificationReview: classificationReviewSchema.optional(),
   staffResponse: staffResponseSchema.optional(),
 });
@@ -183,6 +184,26 @@ export function getComplaintStats(complaints: ReadonlyArray<Complaint>): Complai
     submitted,
     inProgress,
     resolved,
+  };
+}
+
+export function getOriginalCategory(complaint: Complaint): ComplaintCategory {
+  return complaint.originalCategory ?? complaint.category;
+}
+
+export function applyStaffCategoryChange(
+  complaint: Complaint,
+  category: ComplaintCategory,
+  today: string,
+): Complaint {
+  if (complaint.category === category) {
+    return complaint;
+  }
+  return {
+    ...complaint,
+    category,
+    originalCategory: getOriginalCategory(complaint),
+    lastUpdatedAt: today,
   };
 }
 

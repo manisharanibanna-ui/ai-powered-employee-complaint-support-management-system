@@ -8,6 +8,7 @@ import {
 } from "@/lib/ai-pilot";
 import {
   SAMPLE_COMPLAINTS,
+  applyStaffCategoryChange,
   complaintListSchema,
   generateNextComplaintId,
   getComplaintStats,
@@ -97,5 +98,33 @@ describe("Complaint domain rules", () => {
     expect(
       SAMPLE_COMPLAINTS.every((complaint) => complaint.classificationReview === undefined),
     ).toBe(true);
+  });
+
+  it("saves a staff category change and keeps the originally submitted category", () => {
+    const complaint = SAMPLE_COMPLAINTS.find((item) => item.id === "CMP-1005");
+    expect(complaint).toBeDefined();
+    if (complaint === undefined) {
+      return;
+    }
+
+    const first = applyStaffCategoryChange(complaint, "Facilities & Safety", "2026-12-16");
+    const second = applyStaffCategoryChange(first, "Workplace Environment", "2026-12-17");
+
+    expect(first.category).toBe("Facilities & Safety");
+    expect(second.category).toBe("Workplace Environment");
+    expect(second.originalCategory).toBe("IT & Equipment");
+    expect(second.lastUpdatedAt).toBe("2026-12-17");
+    expect(second.status).toBe(complaint.status);
+    expect(second.description).toBe(complaint.description);
+  });
+
+  it("leaves a complaint unchanged when staff keep the same category", () => {
+    const complaint = SAMPLE_COMPLAINTS.find((item) => item.id === "CMP-1004");
+    expect(complaint).toBeDefined();
+    if (complaint === undefined) {
+      return;
+    }
+
+    expect(applyStaffCategoryChange(complaint, complaint.category, "2026-12-16")).toBe(complaint);
   });
 });
